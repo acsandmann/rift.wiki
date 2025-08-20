@@ -13,6 +13,6 @@ once rift is installed you must build it (and even run it)using cargo (which obv
 cargo run --bin rift --release
 ```
 
->! in order for rift to begin managing windows it must first be turned on by pressing `Alt + Z` which is the default key combination for the `toggle_space_activated`
+> in order for rift to begin managing windows it must first be turned on by pressing `Alt + Z` which is the default key combination for the `toggle_space_activated`
 
 now to customize you must create your own config, this is thoroughly documented [here](https://github.com/acsandmann/rift/wiki/Config)
