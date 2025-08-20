@@ -1,10 +1,8 @@
-# Configuration Reference
-
 This document details the configuration of rift. Copy the example configuration from `rift.default.toml` into `~/.rift.toml` (or `$HOME/.rift.toml`) and adjust to taste.
 
 ---
 
-## [settings]
+# [settings]
 Controls global runtime behavior.
 
 - `animate` (boolean)
@@ -56,16 +54,16 @@ Run commands on start:
 
 ---
 
-## [settings.layout]
+# [settings.layout]
 Layout system and layout-specific options.
 
 - `mode` (string)
   - `"traditional"` (container-based like i3/sway) or `"bsp"` (binary space partitioning). Defaults to `"traditional"` if omitted.
 
-### [settings.layout.stack]
+## [settings.layout.stack]
   - `stack_offset` (float): how much stacked windows stick out (px). `0.0` means windows fully overlap. Typical 30–50 for visible stacked edges.
 
-### [settings.layout.gaps]
+## [settings.layout.gaps]
   - `[settings.layout.gaps.outer]`
     - `top`, `left`, `bottom`, `right` (integers): gap between windows and screen edges.
   - `[settings.layout.gaps.inner]`
@@ -73,13 +71,13 @@ Layout system and layout-specific options.
 
 ---
 
-## [settings.ui]
+# [settings.ui]
 UI helpers and indicators.
 
-### [settings.ui.menu_bar]
+## [settings.ui.menu_bar]
   - `enabled` (boolean): show menu bar workspace indicators.
   - `show_empty` (boolean): if `true`, include empty workspaces (can cause menubar overflow on macOS).
-### [settings.ui.stack_line]
+## [settings.ui.stack_line]
   - experimental stack-line indicator (enabled boolean)
   - `horiz_placement` (string): `"top"`/`"bottom"` for horizontal stacks
   - `vert_placement` (string): `"left"`/`"right"` for vertical stacks
@@ -87,7 +85,7 @@ UI helpers and indicators.
 
 ---
 
-## [virtual_workspaces]
+# [virtual_workspaces]
 Virtual workspace controls.
 
 - `enabled` (boolean)
@@ -99,12 +97,12 @@ Virtual workspace controls.
 - `preserve_focus_per_workspace` (boolean)
   - When `true`, rift remembers last-focused window per workspace.
 
-### workspace_names
+## workspace_names
 - `workspace_names` (array of strings)
   - Optional human-readable names for workspaces in indexed order.
   - If fewer names than `default_workspace_count` are provided, remaining names default to `"Workspace X"`.
 
-### app_rules
+## app_rules
 Array of objects: `app_rules = [ { ... }, ... ]`
 
 Fields per rule:
@@ -139,7 +137,7 @@ app_rules = [
 
 ---
 
-## [modifier_combinations]
+# [modifier_combinations]
 Define reusable modifier combinations to avoid repetition in the keybindings table.
 
 - Example:
@@ -151,7 +149,7 @@ Then use `comb1` in `[keys]` entries like `"comb1 + H" = { move_node = "left" }`
 
 ---
 
-## [keys]
+# [keys]
 Keybindings map strings (modifier + key) to commands or command objects.
 
 - Syntax: use quotes around the key combination: `"Alt + Shift + H" = ...`
