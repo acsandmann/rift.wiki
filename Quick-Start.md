@@ -2,6 +2,8 @@
 
 Rift is currently still in development and as such is not on any package managers.
 
+> in order for rift to begin managing windows it must first be turned on by pressing `Alt + Z` which is the default key combination for the `toggle_space_activated`
+
 ## installation 
 Thus, the only way to install rift is via git: 
 ```sh
@@ -27,6 +29,6 @@ it will prompt you to give it accessibility permissions if you have not done so 
 cargo run --bin rift-cli --release service restart
 ```
 
-> in order for rift to begin managing windows it must first be turned on by pressing `Alt + Z` which is the default key combination for the `toggle_space_activated`
+---
 
 now to customize you must create your own config, this is thoroughly documented [here](https://github.com/acsandmann/rift/wiki/Config)
