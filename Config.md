@@ -4,7 +4,7 @@ This document details the configuration of rift. Copy the example configuration 
 
 ---
 
-### [settings]
+## [settings]
 Controls global runtime behavior.
 
 - `animate` (boolean)
@@ -14,7 +14,16 @@ Controls global runtime behavior.
 - `animation_fps` (float)
   - Frames per second for animations. Values > 0. Recommend 60–120.
 - `animation_easing` (string)
-  - Easing curve name (see the easing list at the end of this document).
+  - `linear`
+  - `ease_in_out`
+  - `ease_in_sine`, `ease_out_sine`, `ease_in_out_sine`
+  - `ease_in_quad`, `ease_out_quad`, `ease_in_out_quad`
+  - `ease_in_cubic`, `ease_out_cubic`, `ease_in_out_cubic`
+  - `ease_in_quart`, `ease_out_quart`, `ease_in_out_quart`
+  - `ease_in_quint`, `ease_out_quint`, `ease_in_out_quint`
+  - `ease_in_expo`, `ease_out_expo`, `ease_in_out_expo`
+  - `ease_in_circ`, `ease_out_circ`, `ease_in_out_circ`
+
 
 Example:
 ```/dev/null/example.toml#L1-6
@@ -45,20 +54,32 @@ Run commands on start:
   - The list of shell commands rift will run on startup. Useful for external integrations or launching helper scripts.
   - When used with `rift-cli subscribe`, rift can send event data via environment variables (see the "run_on_start" examples below).
 
+
+## run_on_start & event subscriptions
+
+`run_on_start` is an array of commands to run on startup. You can use `rift-cli subscribe` to listen to rift events and trigger external scripts. When rift invokes your subscribed command, it will set environment variables describing the event:
+
+- `RIFT_EVENT_TYPE` — `"workspace_changed"` | `"windows_changed"`
+- `RIFT_WORKSPACE_ID` — workspace id
+- `RIFT_WORKSPACE_NAME` — workspace name
+- `RIFT_WINDOW_COUNT` — number of windows (for `windows_changed`)
+- `RIFT_WINDOWS` — comma-separated window ids
+- `RIFT_EVENT_JSON` — full JSON payload of the event
+
+This makes integrating status bars or system indicators straightforward.
+
 ---
 
-### [settings.layout]
+## [settings.layout]
 Layout system and layout-specific options.
 
 - `mode` (string)
   - `"traditional"` (container-based like i3/sway) or `"bsp"` (binary space partitioning). Defaults to `"traditional"` if omitted.
 
-Subsections:
-
-- `[settings.layout.stack]`
+### [settings.layout.stack]
   - `stack_offset` (float): how much stacked windows stick out (px). `0.0` means windows fully overlap. Typical 30–50 for visible stacked edges.
 
-- `[settings.layout.gaps]`
+### [settings.layout.gaps]
   - `[settings.layout.gaps.outer]`
     - `top`, `left`, `bottom`, `right` (integers): gap between windows and screen edges.
   - `[settings.layout.gaps.inner]`
@@ -66,13 +87,13 @@ Subsections:
 
 ---
 
-### [settings.ui.*]
+## [settings.ui]
 UI helpers and indicators.
 
-- `[settings.ui.menu_bar]`
+### [settings.ui.menu_bar]
   - `enabled` (boolean): show menu bar workspace indicators.
   - `show_empty` (boolean): if `true`, include empty workspaces (can cause menubar overflow on macOS).
-- `[settings.ui.stack_line]`
+### [settings.ui.stack_line]
   - experimental stack-line indicator (enabled boolean)
   - `horiz_placement` (string): `"top"`/`"bottom"` for horizontal stacks
   - `vert_placement` (string): `"left"`/`"right"` for vertical stacks
@@ -80,7 +101,7 @@ UI helpers and indicators.
 
 ---
 
-### [virtual_workspaces]
+## [virtual_workspaces]
 Virtual workspace controls.
 
 - `enabled` (boolean)
@@ -96,8 +117,6 @@ Virtual workspace controls.
 - `workspace_names` (array of strings)
   - Optional human-readable names for workspaces in indexed order.
   - If fewer names than `default_workspace_count` are provided, remaining names default to `"Workspace X"`.
-
----
 
 ### app_rules
 Array of objects: `app_rules = [ { ... }, ... ]`
@@ -134,7 +153,7 @@ app_rules = [
 
 ---
 
-### [modifier_combinations]
+## [modifier_combinations]
 Define reusable modifier combinations to avoid repetition in the keybindings table.
 
 - Example:
@@ -146,7 +165,7 @@ Then use `comb1` in `[keys]` entries like `"comb1 + H" = { move_node = "left" }`
 
 ---
 
-### [keys]
+## [keys]
 Keybindings map strings (modifier + key) to commands or command objects.
 
 - Syntax: use quotes around the key combination: `"Alt + Shift + H" = ...`
@@ -171,71 +190,4 @@ Example bindings:
 "Alt + 1" = { switch_to_workspace = 1 }
 ```
 
-Note about `comb1` usage: define `comb1` in `[modifier_combinations]` and reference it in `[keys]`.
-
----
-
-## run_on_start & event subscriptions
-
-`run_on_start` is an array of commands to run on startup. You can use `rift-cli subscribe` to listen to rift events and trigger external scripts. When rift invokes your subscribed command, it will set environment variables describing the event:
-
-- `RIFT_EVENT_TYPE` — `"workspace_changed"` | `"windows_changed"`
-- `RIFT_WORKSPACE_ID` — workspace id
-- `RIFT_WORKSPACE_NAME` — workspace name
-- `RIFT_WINDOW_COUNT` — number of windows (for `windows_changed`)
-- `RIFT_WINDOWS` — comma-separated window ids
-- `RIFT_EVENT_JSON` — full JSON payload of the event
-
-This makes integrating status bars or system indicators straightforward.
-
----
-
-## Examples
-
-Minimal config to use BSP layout and 6 workspaces:
-```/dev/null/example.toml#L1-12
-[settings]
-animate = true
-animation_duration = 0.15
-animation_easing = "ease_in_out_cubic"
-
-[settings.layout]
-mode = "bsp"
-
-[virtual_workspaces]
-enabled = true
-default_workspace_count = 6
-```
-
-App rule to float preferences windows across apps:
-```/dev/null/example.toml#L1-3
-app_rules = [
-  { title_substring = "Preferences", floating = true },
-]
-```
-
----
-
-## Matching semantics & ordering tips (recap)
-
-- More specific rules override less specific ones.
-- If specificity ties, earlier rules win.
-- Use `title_regex` when you need powerful matches; ensure regexes are valid (invalid ones will be ignored).
-- Use `title_substring` for simple literal matches (case-sensitive).
-
----
-
-## Easing names (supported values)
-
-The following strings are valid for `animation_easing`:
-
-- `linear`
-- `ease_in_out`
-- `ease_in_sine`, `ease_out_sine`, `ease_in_out_sine`
-- `ease_in_quad`, `ease_out_quad`, `ease_in_out_quad`
-- `ease_in_cubic`, `ease_out_cubic`, `ease_in_out_cubic`
-- `ease_in_quart`, `ease_out_quart`, `ease_in_out_quart`
-- `ease_in_quint`, `ease_out_quint`, `ease_in_out_quint`
-- `ease_in_expo`, `ease_out_expo`, `ease_in_out_expo`
-- `ease_in_circ`, `ease_out_circ`, `ease_in_out_circ`
-
+> Note about `comb1` usage: define `comb1` in `[modifier_combinations]` and reference it in `[keys]`.
