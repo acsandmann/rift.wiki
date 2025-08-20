@@ -1,8 +1,10 @@
 This document details the configuration of rift. Copy the example configuration from `rift.default.toml` into `~/.rift.toml` (or `$HOME/.rift.toml`) and adjust to taste.
 
+# reference
+
 ---
 
-# [settings]
+## [settings]
 Controls global runtime behavior.
 
 - `animate` (boolean)
@@ -54,16 +56,16 @@ Run commands on start:
 
 ---
 
-# [settings.layout]
+## [settings.layout]
 Layout system and layout-specific options.
 
 - `mode` (string)
   - `"traditional"` (container-based like i3/sway) or `"bsp"` (binary space partitioning). Defaults to `"traditional"` if omitted.
 
-## [settings.layout.stack]
+### [settings.layout.stack]
   - `stack_offset` (float): how much stacked windows stick out (px). `0.0` means windows fully overlap. Typical 30–50 for visible stacked edges.
 
-## [settings.layout.gaps]
+### [settings.layout.gaps]
   - `[settings.layout.gaps.outer]`
     - `top`, `left`, `bottom`, `right` (integers): gap between windows and screen edges.
   - `[settings.layout.gaps.inner]`
@@ -71,13 +73,13 @@ Layout system and layout-specific options.
 
 ---
 
-# [settings.ui]
+## [settings.ui]
 UI helpers and indicators.
 
-## [settings.ui.menu_bar]
+### [settings.ui.menu_bar]
   - `enabled` (boolean): show menu bar workspace indicators.
   - `show_empty` (boolean): if `true`, include empty workspaces (can cause menubar overflow on macOS).
-## [settings.ui.stack_line]
+### [settings.ui.stack_line]
   - experimental stack-line indicator (enabled boolean)
   - `horiz_placement` (string): `"top"`/`"bottom"` for horizontal stacks
   - `vert_placement` (string): `"left"`/`"right"` for vertical stacks
@@ -85,7 +87,7 @@ UI helpers and indicators.
 
 ---
 
-# [virtual_workspaces]
+## [virtual_workspaces]
 Virtual workspace controls.
 
 - `enabled` (boolean)
@@ -97,12 +99,12 @@ Virtual workspace controls.
 - `preserve_focus_per_workspace` (boolean)
   - When `true`, rift remembers last-focused window per workspace.
 
-## workspace_names
+### workspace_names
 - `workspace_names` (array of strings)
   - Optional human-readable names for workspaces in indexed order.
   - If fewer names than `default_workspace_count` are provided, remaining names default to `"Workspace X"`.
 
-## app_rules
+### app_rules
 Array of objects: `app_rules = [ { ... }, ... ]`
 
 Fields per rule:
@@ -137,7 +139,7 @@ app_rules = [
 
 ---
 
-# [modifier_combinations]
+## [modifier_combinations]
 Define reusable modifier combinations to avoid repetition in the keybindings table.
 
 - Example:
@@ -149,29 +151,62 @@ Then use `comb1` in `[keys]` entries like `"comb1 + H" = { move_node = "left" }`
 
 ---
 
-# [keys]
+## [keys]
 Keybindings map strings (modifier + key) to commands or command objects.
 
 - Syntax: use quotes around the key combination: `"Alt + Shift + H" = ...`
 - Supported modifiers: `Alt`, `Ctrl`, `Shift`, `Meta` (Meta is Command on macOS).
 - Arrow keys can use `ArrowUp`/`Up`, etc. Spacing is flexible.
 
-Commands (examples supported by rift):
-- Single-string commands:
-  - `"toggle_space_activated"`, `"stack_windows"`, `"unstack_windows"`, `"toggle_fullscreen"`, `"save_and_exit"`, `"serialize"`, `"debug"`, `"show_timing"`, etc.
-- Object commands with parameters:
-  - `{ move_focus = "left" | "right" | "up" | "down" }`
-  - `{ move_node = "left" | "right" | "up" | "down" }` (move window in layout)
-  - `{ switch_to_workspace = N }` / `{ move_window_to_workspace = N }` where N is integer (0 indexed).
-  - `{ join_window = "left" | "right" | "up" | "down" }`
-  - `{ toggle_window_floating = true }` (or the string mapping as in the default)
-  - `toggle_focus_floating`, `toggle_focus_floating` will raise all floating windows
+All of the commands are documented below. the configuration reference will show how to associate the needed variables with commands
 
 Example bindings:
 ```/dev/null/example.toml#L1-10
 "Alt + H" = { move_focus = "left" }
 "Alt + Shift + Left" = { join_window = "left" }
 "Alt + 1" = { switch_to_workspace = 1 }
+"comb1 + S" = { switch_to_workspace = 2 }
 ```
 
 > Note about `comb1` usage: define `comb1` in `[modifier_combinations]` and reference it in `[keys]`.
+
+# commands
+
+## toggle_space_activated 
+This toggles the current macos spaces activation. when rift is activated it will manage windows and do things.
+
+## stack_windows
+`stack_windows` will stack windows within the current branch of the layout, if no joins have been made this will stack all windows in the current workspace. using `stack_windows` on an already existing stack will alter the stack orientation from horizontal->vertical or vertical->horizontal.
+
+## unstack_windows
+`unstack_windows` will break the current stack.
+
+## toggle_fullscreen
+`toggle_fullscreen` will make the current window take up all of the space and go over all other windows.
+
+## save_and_exit
+`save_and_exit` will dump the state of rift and make it so that it can be restored when rift is started again via `rift --restore`
+
+## serialize
+`serialize` will dump all of rifts state into the console. use this when reporting a bug or trying to debug an issue.
+
+## debug
+`debug` will print the active layout tree to the console
+
+## move_focus
+`move_focus` will move focus in the specified direction (`left`, `right`, `up`, or `down`)
+
+## move_node
+`move_node` will move the current window in the specified direction (`left`, `right`, `up`, or `down`) within the current workspace
+
+## switch_to_workspace
+`switch_to_workspace` will switch to the specified workspace (`"Alt + B" = { switch_to_workspace = 0 }`)
+
+## join_window
+`join_window` will add the focused window to the branch in the specified direction (`left`, `right`, `up`, or `down`)
+
+## toggle_window_floating
+`toggle_window_floating` will toggle the focused window between being tiled or floated
+
+## toggle_focus_floating
+`toggle_focus_floating` will raise all floating windows from the current workspace into view
