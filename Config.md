@@ -54,20 +54,6 @@ Run commands on start:
   - The list of shell commands rift will run on startup. Useful for external integrations or launching helper scripts.
   - When used with `rift-cli subscribe`, rift can send event data via environment variables (see the "run_on_start" examples below).
 
-
-## run_on_start & event subscriptions
-
-`run_on_start` is an array of commands to run on startup. You can use `rift-cli subscribe` to listen to rift events and trigger external scripts. When rift invokes your subscribed command, it will set environment variables describing the event:
-
-- `RIFT_EVENT_TYPE` — `"workspace_changed"` | `"windows_changed"`
-- `RIFT_WORKSPACE_ID` — workspace id
-- `RIFT_WORKSPACE_NAME` — workspace name
-- `RIFT_WINDOW_COUNT` — number of windows (for `windows_changed`)
-- `RIFT_WINDOWS` — comma-separated window ids
-- `RIFT_EVENT_JSON` — full JSON payload of the event
-
-This makes integrating status bars or system indicators straightforward.
-
 ---
 
 ## [settings.layout]
