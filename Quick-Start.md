@@ -8,9 +8,21 @@ Thus, the only way to install rift is via git:
 git clone https://github.com/acsandmann/rift.git
 ```
 
-once rift is installed you must build it (and even run it)using cargo (which obviously must be installed)
+once rift is installed you must build it (and the cli if you want to run it as a service)
 ```sh
-cargo run --bin rift --release
+cargo build --bins --release
+```
+
+now you can run it with `./target/release/rift` *or* you can install it as a service
+
+To install it as a service you must do 
+```sh
+cargo run --bin rift-cli --release service install
+cargo run --bin rift-cli --release service start
+```
+it will prompt you to give it accessibility permissions if you have not done so already and after it will stop itself. once you have given it permission start it again using
+```sh
+cargo run --bin rift-cli --release service restart
 ```
 
 > in order for rift to begin managing windows it must first be turned on by pressing `Alt + Z` which is the default key combination for the `toggle_space_activated`
