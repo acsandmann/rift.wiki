@@ -15,6 +15,8 @@ cargo build --bins --release
 
 now you can run it with `./target/release/rift` *or* you can install it as a service
 
+---
+
 To install it as a service you must do 
 ```sh
 cargo run --bin rift-cli --release service install
