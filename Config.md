@@ -4,10 +4,6 @@ This document details the configuration of rift. Copy the example configuration 
 
 ---
 
-## Top-level fields
-
-All fields described here appear in `rift/rift.default.toml`. Use them as the authoritative names and types.
-
 ### [settings]
 Controls global runtime behavior.
 
