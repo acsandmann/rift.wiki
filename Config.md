@@ -112,6 +112,8 @@ Fields per rule:
 - `app_name` (string): substring match on application name.
 - `title_regex` (string): regex matched against the window title. If present, it must be a valid regex or the rule will be ignored with a warning.
 - `title_substring` (string): literal substring match (case-sensitive) on window title.
+- `ax_role` (string): optional exact match against the macOS Accessibility AXRole (e.g., `"AXWindow"`, `"AXDialog"`).
+- `ax_subrole` (string): optional exact match against the macOS Accessibility AXSubrole (e.g., `"AXSystemDialog"`).
 - `workspace` (integer): target workspace index (0-based). If absent or out of range, defaults to the active workspace.
 - `floating` (boolean): whether new windows matched by the rule should float.
 
