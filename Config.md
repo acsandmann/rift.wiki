@@ -174,41 +174,56 @@ Example bindings:
 
 # commands
 
-## toggle_space_activated 
-This toggles the current macos spaces activation. when rift is activated it will manage windows and do things.
+## toggle_space_activated
+Toggle whether the focused macOS space is activated. When activated rift will manage windows in that space; when deactivated it will not.
 
-## stack_windows
-`stack_windows` will stack windows within the current branch of the layout, if no joins have been made this will stack all windows in the current workspace. using `stack_windows` on an already existing stack will alter the stack orientation from horizontal->vertical or vertical->horizontal.
-
-## unstack_windows
-`unstack_windows` will break the current stack.
-
-## toggle_fullscreen
-`toggle_fullscreen` will make the current window take up all of the space and go over all other windows.
-
-## save_and_exit
-`save_and_exit` will dump the state of rift and make it so that it can be restored when rift is started again via `rift --restore`
-
-## serialize
-`serialize` will dump all of rifts state into the console. use this when reporting a bug or trying to debug an issue.
-
-## debug
-`debug` will print the active layout tree to the console
-
-## move_focus
-`move_focus` will move focus in the specified direction (`left`, `right`, `up`, or `down`)
-
-## move_node
-`move_node` will move the current window in the specified direction (`left`, `right`, `up`, or `down`) within the current workspace
+## next_workspace / prev_workspace
+Switch to the next / previous virtual workspace
 
 ## switch_to_workspace
-`switch_to_workspace` will switch to the specified workspace (`"Alt + B" = { switch_to_workspace = 0 }`)
+`switch_to_workspace` will switch to the specified workspace.
+
+## move_window_to_workspace
+`move_window_to_workspace` moves the focused window to the specified workspace.
+
+## create_workspace
+Create a new virtual workspace.
+
+## switch_to_last_workspace
+Switch to the last previously active workspace.
+
+## move_focus
+`move_focus` will move focus in the specified direction (`left`, `right`, `up`, or `down`).
+
+## move_node
+`move_node` will move the focused window/node in the specified direction (`left`, `right`, `up`, or `down`) within the current workspace/layout.
 
 ## join_window
 `join_window` will add the focused window to the branch in the specified direction (`left`, `right`, `up`, or `down`)
 
+## stack_windows
+`stack_windows` will stack windows within the current branch of the layout; if no joins have been made this will stack all windows in the current workspace. Using `stack_windows` on an existing stack will flip orientation (horizontal ↔ vertical).
+
+## unstack_windows
+`unstack_windows` will break the current stack.
+
+## unjoin_windows
+`unjoin_windows` will unjoin previously joined windows (separate joined nodes).
+
 ## toggle_window_floating
-`toggle_window_floating` will toggle the focused window between being tiled or floated
+`toggle_window_floating` will toggle the focused window between tiled and floating.
 
 ## toggle_focus_floating
-`toggle_focus_floating` will raise all floating windows from the current workspace into view
+`toggle_focus_floating` will briefly raise/bring focus to floating windows from the current workspace (handy to access floating windows quickly).
+
+## toggle_fullscreen
+`toggle_fullscreen` will make the current window occupy the full layout area (covering other windows in that area).
+
+## resize_window_grow / resize_window_shrink
+Smartly resize the current selection. Use `resize_window_grow` to increase and `resize_window_shrink` to decrease.
+
+## debug
+`debug` prints the active layout tree to the console.
+
+## serialize
+`serialize` will dump rift's internal state to the console (useful for bug reports and debugging).
