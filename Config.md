@@ -22,7 +22,6 @@ Example:
 animate = true
 animation_duration = 0.2
 animation_fps = 100.0
-animation_easing = "ease_in_out"
 ```
 
 - `default_disable` (boolean)
