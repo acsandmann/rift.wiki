@@ -1,6 +1,6 @@
 # rift configuration reference
 
-This document details the configuration of `rift`. Copy the example configuration from `rift.default.toml` into `~/.config/rift.toml` (or `$HOME/.config/rift.toml`) and adjust to taste.
+This document details the configuration of `rift`. Copy the example configuration from `rift.default.toml` into `~/.config/rift/config.toml` (or `$HOME/.config/rift/config.toml`) and adjust to taste.
 
 # reference
 
