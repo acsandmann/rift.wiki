@@ -1,29 +1,20 @@
-This document details the configuration of rift. Copy the example configuration from `rift.default.toml` into `~/.rift.toml` (or `$HOME/.rift.toml`) and adjust to taste.
+# rift configuration reference
+
+This document details the configuration of `rift`. Copy the example configuration from `rift.default.toml` into `~/.config/rift.toml` (or `$HOME/.config/rift.toml`) and adjust to taste.
 
 # reference
+
+The default configuration is available [here](https://github.com/acsandmann/rift/blob/main/rift.default.toml) and that is a great example in addition to the reference below.
 
 ---
 
 ## [settings]
-Controls global runtime behavior.
-
 - `animate` (boolean)
   - Master switch for window animations. `true`/`false`.
 - `animation_duration` (float)
   - Seconds per animation. Typical values: `0.15`–`0.35`. `0.0` disables duration but keep `animate = false` to fully disable.
 - `animation_fps` (float)
   - Frames per second for animations. Values > 0. Recommend 60–120.
-- `animation_easing` (string)
-  - `linear`
-  - `ease_in_out`
-  - `ease_in_sine`, `ease_out_sine`, `ease_in_out_sine`
-  - `ease_in_quad`, `ease_out_quad`, `ease_in_out_quad`
-  - `ease_in_cubic`, `ease_out_cubic`, `ease_in_out_cubic`
-  - `ease_in_quart`, `ease_out_quart`, `ease_in_out_quart`
-  - `ease_in_quint`, `ease_out_quint`, `ease_in_out_quint`
-  - `ease_in_expo`, `ease_out_expo`, `ease_in_out_expo`
-  - `ease_in_circ`, `ease_out_circ`, `ease_in_out_circ`
-
 
 Example:
 ```/dev/null/example.toml#L1-6
@@ -31,28 +22,26 @@ Example:
 animate = true
 animation_duration = 0.2
 animation_fps = 100.0
-animation_easing = "ease_in_out_cubic"
+animation_easing = "ease_in_out"
 ```
 
-Other focus/mouse settings:
-
-- `focus_follows_mouse` (boolean)
-  - If `true`, moving the mouse into a window focuses it.
+- `default_disable` (boolean)
+  - Controls whether newly-created macOS spaces are managed by rift by default.
+  - If `true`, spaces start out disabled and must be activated; if `false`, spaces are managed by default and you can disable specific ones.
 - `mouse_follows_focus` (boolean)
-  - If `true`, when focus changes, move the mouse pointer to the focused window.
+  - If `true`, when focus changes rift will move the mouse pointer to the focused window.
 - `mouse_hides_on_focus` (boolean)
   - If `true`, hide the mouse pointer after focusing a window.
-
-Auto-focus blacklist:
-
+- `focus_follows_mouse` (boolean)
+  - If `true`, moving the mouse into a window focuses it.
+- `focus_follows_mouse_disable_hotkey` (Hotkey/object)
+  - Optional: a hotkey which, while held, temporarily disables `focus_follows_mouse`. (Serialize as the same hotkey shape used in keybindings.)
 - `auto_focus_blacklist` (array of strings)
-  - Provide application bundle IDs to prevent them from stealing focus or triggering workspace switches. Examples: `"com.apple.Spotlight"`, `"com.apple.dock"`.
-
-Run commands on start:
-
+  - Application bundle IDs (e.g. `"com.apple.Spotlight"`) that should not trigger automatic workspace switching or steal focus behavior.
 - `run_on_start` (array of strings)
-  - The list of shell commands rift will run on startup. Useful for external integrations or launching helper scripts.
-  - When used with `rift-cli subscribe`, rift can send event data via environment variables (see the "run_on_start" examples below).
+  - Shell commands rift will run on startup. Useful for external integrations or launching helper scripts. When used with `rift-cli subscribe`, rift can send event data via environment variables available to those commands.
+- `hot_reload` (boolean)
+  - When `true`, rift will watch the configuration file and reload automatically when it changes.
 
 ---
 
@@ -63,27 +52,55 @@ Layout system and layout-specific options.
   - `"traditional"` (container-based like i3/sway) or `"bsp"` (binary space partitioning). Defaults to `"traditional"` if omitted.
 
 ### [settings.layout.stack]
-  - `stack_offset` (float): how much stacked windows stick out (px). `0.0` means windows fully overlap. Typical 30–50 for visible stacked edges.
+- `stack_offset` (float)
+  - How much stacked windows stick out (px). `0.0` means windows fully overlap. Typical 30–50 for visible stacked edges.
 
 ### [settings.layout.gaps]
-  - `[settings.layout.gaps.outer]`
-    - `top`, `left`, `bottom`, `right` (integers): gap between windows and screen edges.
-  - `[settings.layout.gaps.inner]`
-    - `horizontal`, `vertical` (integers): gaps between tiled windows.
+- `[settings.layout.gaps.outer]`
+  - `top`, `left`, `bottom`, `right` (floats): gap between windows and screen edges.
+- `[settings.layout.gaps.inner]`
+  - `horizontal`, `vertical` (floats): gaps between tiled windows.
 
 ---
 
 ## [settings.ui]
-UI helpers and indicators.
+> [!WARNING]
+> the following ui features are experimental
 
 ### [settings.ui.menu_bar]
-  - `enabled` (boolean): show menu bar workspace indicators.
-  - `show_empty` (boolean): if `true`, include empty workspaces (can cause menubar overflow on macOS).
+- `enabled` (boolean): show menu bar workspace indicators.
+- `show_empty` (boolean): when `true`, include empty workspaces in the menu bar (can cause menubar overflow on macOS).
+
 ### [settings.ui.stack_line]
-  - experimental stack-line indicator (enabled boolean)
-  - `horiz_placement` (string): `"top"`/`"bottom"` for horizontal stacks
-  - `vert_placement` (string): `"left"`/`"right"` for vertical stacks
-  - `thickness` (float): thickness in pixels
+- `enabled` (boolean): enable experimental stack-line indicator.
+- `thickness` (float): thickness in pixels when enabled.
+- `horiz_placement` (string): `"top"` / `"bottom"` for horizontal stacks.
+- `vert_placement` (string): `"left"` / `"right"` for vertical stacks.
+
+### [settings.ui.mission_control]
+- `enabled` (boolean): enable mission-control related helpers.
+- `fade_enabled` (boolean): whether mission-control fade helper is active.
+- `fade_duration_ms` (float): fade duration in milliseconds.
+
+---
+
+## [settings.gestures]
+Trackpad gesture configuration.
+
+- `enabled` (boolean): enable horizontal swipes to switch virtual workspaces.
+- `invert_horizontal_swipe` (boolean): invert the direction of swipe actions.
+- `swipe_vertical_tolerance` (float): maximum vertical delta allowed for a gesture to be considered horizontal.
+- `skip_empty` (boolean): attempt to skip empty workspaces on swipe (if supported).
+- `fingers` (integer): number of fingers required for swipe gestures.
+- `distance_pct` (float): normalized horizontal distance (0..1) required to trigger a swipe.
+- `haptics_enabled` (boolean): enable haptic feedback on swipe commit.
+
+---
+
+## [settings.window_snapping]
+
+- `drag_swap_fraction` (float)
+  - Fraction threshold used when dragging a window over another to determine when they should swap positions in the layout.
 
 ---
 
@@ -95,34 +112,31 @@ Virtual workspace controls.
 - `default_workspace_count` (integer)
   - Number of workspaces rift creates on startup (recommended 1–32).
 - `auto_assign_windows` (boolean)
-  - When `true`, new windows can be auto-assigned by `app_rules`.
+  - When `true`, new windows can be auto-assigned using `app_rules`.
 - `preserve_focus_per_workspace` (boolean)
-  - When `true`, rift remembers last-focused window per workspace.
-
-### workspace_names
+  - When `true`, rift remembers the last-focused window per virtual workspace.
 - `workspace_names` (array of strings)
-  - Optional human-readable names for workspaces in indexed order.
-  - If fewer names than `default_workspace_count` are provided, remaining names default to `"Workspace X"`.
+  - Optional human-readable names for workspaces in indexed order. If fewer names than `default_workspace_count` are provided, remaining names default to `"Workspace X"`.
+- `default_workspace` (integer)
+  - Index of the workspace to use as the default active workspace on startup (0-based).
+- `app_rules` (array of objects)
+  - Rules that match windows and optionally assign them to workspaces or mark them floating.
 
-### app_rules
-Array of objects: `app_rules = [ { ... }, ... ]`
+### app_rules object fields
+- `app_id` (string, optional): application bundle identifier (e.g., `"com.apple.Safari"`).
+- `app_name` (string, optional): substring match on application name.
+- `title_regex` (string, optional): regex applied to the window title. If present it must be a valid regex or the rule will be ignored with a warning.
+- `title_substring` (string, optional): literal substring match (case-sensitive) on window title.
+- `ax_role` (string, optional): exact match for the macOS Accessibility AXRole (e.g., `"AXWindow"`, `"AXDialog"`).
+- `ax_subrole` (string, optional): exact match for the macOS Accessibility AXSubrole (e.g., `"AXSystemDialog"`).
+- `workspace` (integer or string, optional): target workspace (0-based index) or workspace name. If omitted or invalid, defaults to the active workspace.
+- `floating` (boolean, optional): whether new windows matched by the rule should float.
 
-Fields per rule:
-- `app_id` (string): application bundle identifier (e.g., `"com.apple.Safari"`).
-- `app_name` (string): substring match on application name.
-- `title_regex` (string): regex matched against the window title. If present, it must be a valid regex or the rule will be ignored with a warning.
-- `title_substring` (string): literal substring match (case-sensitive) on window title.
-- `ax_role` (string): optional exact match against the macOS Accessibility AXRole (e.g., `"AXWindow"`, `"AXDialog"`).
-- `ax_subrole` (string): optional exact match against the macOS Accessibility AXSubrole (e.g., `"AXSystemDialog"`).
-- `workspace` (integer): target workspace index (0-based). If absent or out of range, defaults to the active workspace.
-- `floating` (boolean): whether new windows matched by the rule should float.
-
-Matching semantics (important):
-- All non-empty fields in a rule are combined conjunctively (AND). A rule only matches if every specified field matches.
-- Multiple rules may match a window.
+Matching semantics:
+- All non-empty fields in a rule are combined with logical AND. A rule only matches if every specified field matches.
+- Multiple rules may match a window:
   - If multiple matching rules share the same non-empty `app_id`, the rule with more specified conditions (more specific) wins.
-  - If matching rules do not share `app_id`, the rule with the highest specificity (most conditions) is chosen; ties broken by earlier config order.
-- Order matters when specificity ties occur.
+  - Otherwise, the rule with the highest specificity (most fields set) is chosen; ties are broken by earlier config order.
 
 Examples:
 - Float dialogs for a specific app but tile others:
@@ -160,7 +174,7 @@ Keybindings map strings (modifier + key) to commands or command objects.
 - Supported modifiers: `Alt`, `Ctrl`, `Shift`, `Meta` (Meta is Command on macOS).
 - Arrow keys can use `ArrowUp`/`Up`, etc. Spacing is flexible.
 
-All of the commands are documented below. the configuration reference will show how to associate the needed variables with commands
+The configuration parses key strings into the internal hotkey structure; modifier combinations defined in `[modifier_combinations]` will be expanded before parsing.
 
 Example bindings:
 ```/dev/null/example.toml#L1-10
@@ -174,56 +188,21 @@ Example bindings:
 
 # commands
 
-## toggle_space_activated
-Toggle whether the focused macOS space is activated. When activated rift will manage windows in that space; when deactivated it will not.
-
-## next_workspace / prev_workspace
-Switch to the next / previous virtual workspace
-
-## switch_to_workspace
-`switch_to_workspace` will switch to the specified workspace.
-
-## move_window_to_workspace
-`move_window_to_workspace` moves the focused window to the specified workspace.
-
-## create_workspace
-Create a new virtual workspace.
-
-## switch_to_last_workspace
-Switch to the last previously active workspace.
-
-## move_focus
-`move_focus` will move focus in the specified direction (`left`, `right`, `up`, or `down`).
-
-## move_node
-`move_node` will move the focused window/node in the specified direction (`left`, `right`, `up`, or `down`) within the current workspace/layout.
-
-## join_window
-`join_window` will add the focused window to the branch in the specified direction (`left`, `right`, `up`, or `down`)
-
-## stack_windows
-`stack_windows` will stack windows within the current branch of the layout; if no joins have been made this will stack all windows in the current workspace. Using `stack_windows` on an existing stack will flip orientation (horizontal ↔ vertical).
-
-## unstack_windows
-`unstack_windows` will break the current stack.
-
-## unjoin_windows
-`unjoin_windows` will unjoin previously joined windows (separate joined nodes).
-
-## toggle_window_floating
-`toggle_window_floating` will toggle the focused window between tiled and floating.
-
-## toggle_focus_floating
-`toggle_focus_floating` will briefly raise/bring focus to floating windows from the current workspace (handy to access floating windows quickly).
-
-## toggle_fullscreen
-`toggle_fullscreen` will make the current window occupy the full layout area (covering other windows in that area).
-
-## resize_window_grow / resize_window_shrink
-Smartly resize the current selection. Use `resize_window_grow` to increase and `resize_window_shrink` to decrease.
-
-## debug
-`debug` prints the active layout tree to the console.
-
-## serialize
-`serialize` will dump rift's internal state to the console (useful for bug reports and debugging).
+- `toggle_space_activated` — Toggle whether the focused macOS space is activated (managed) by rift.
+- `next_workspace` / `prev_workspace` — Switch to next / previous virtual workspace.
+- `switch_to_workspace` — Switch to a specified workspace (argument: index).
+- `move_window_to_workspace` — Move the focused window to a specified workspace.
+- `create_workspace` — Create a new virtual workspace.
+- `switch_to_last_workspace` — Switch to the last active workspace.
+- `move_focus` — Move focus in a direction: `"left"`, `"right"`, `"up"`, `"down"`.
+- `move_node` — Move the focused node/window in a direction within the layout.
+- `join_window` — Join the focused window into the branch in the given direction.
+- `stack_windows` — Stack windows within the current branch (flips orientation on existing stacks).
+- `unstack_windows` — Break the current stack.
+- `unjoin_windows` — Unjoin previously joined windows (separate joined nodes).
+- `toggle_window_floating` — Toggle the focused window between tiled and floating.
+- `toggle_focus_floating` — Raises floating windows from the current workspace so they can be accessed.
+- `toggle_fullscreen` — Toggle full-layout fullscreen for the current window.
+- `resize_window_grow` / `resize_window_shrink` — Smartly resize the current selection.
+- `debug` — Print the active layout tree to the console.
+- `serialize` — Dump rift's internal state to stdout (useful for bug reports and debugging).
