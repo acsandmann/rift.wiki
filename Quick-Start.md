@@ -1,11 +1,32 @@
 # Quick Start Guide
 
-Rift is currently still in development and as such is not on any package managers.
-
-> in order for rift to begin managing windows it must first be turned on by pressing `Alt + Z` which is the default key combination for the `toggle_space_activated`
+> [!TIP]
+> in order for rift to begin managing windows it must first be *activated* by pressing `Alt + Z` which is the default key combination for the `toggle_space_activated`
 
 ## installation 
-Thus, the only way to install rift is via git: 
+### homebrew
+```
+brew install acsandmann/tap/rift
+```
+
+once rift is installed, you can install it as a service by:
+```
+rift-cli service install
+rift-cli service start
+```
+> it will prompt you to give it accessibility permissions if you have not done so already and after it will stop itself. once you have given it permission start it again using
+> ```sh
+> rift-cli --release service restart
+> ```
+
+*or* 
+
+to just run it:
+```
+rift
+```
+
+### build from source
 ```sh
 git clone https://github.com/acsandmann/rift.git
 ```
