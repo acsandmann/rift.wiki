@@ -20,12 +20,12 @@ now you can run it with `./target/release/rift` *or* you can install it as a ser
 
 To install it as a service you must do 
 ```sh
-cargo run --bin rift-cli --release service install
-cargo run --bin rift-cli --release service start
+cargo run --bin rift --release service install
+cargo run --bin rift --release service start
 ```
 it will prompt you to give it accessibility permissions if you have not done so already and after it will stop itself. once you have given it permission start it again using
 ```sh
-cargo run --bin rift-cli --release service restart
+cargo run --bin rift --release service restart
 ```
 
 ---
