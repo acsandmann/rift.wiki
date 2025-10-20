@@ -4,6 +4,30 @@
 > in order for rift to begin managing windows it must first be *activated* by pressing `Alt + Z` which is the default key combination for the `toggle_space_activated`
 
 ## installation 
+### homebrew
+```
+brew install acsandmann/tap/rift
+```
+
+once rift is installed, you can install it as a service by:
+```
+rift service install
+rift service start
+```
+> it will prompt you to give it accessibility permissions if you have not done so already and after it will stop itself. once you have given it permission start it again using
+> ```sh
+> rift service restart
+> ```
+
+*or*
+
+to just run it:
+```
+rift
+```
+
+----
+
 ### build from source
 ```sh
 git clone https://github.com/acsandmann/rift.git
