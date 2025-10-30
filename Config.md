@@ -198,10 +198,19 @@ Example bindings:
 - `join_window` — Join the focused window into the branch in the given direction.
 - `stack_windows` — Stack windows within the current branch (flips orientation on existing stacks).
 - `unstack_windows` — Break the current stack.
+- `join_window` — Join the focused window with a neighbor in the given direction.
+- `toggle_stack` — Toggle stacked state for the selected container (replaces older stack/unstack commands).
+- `toggle_orientation` — Toggle global split/stack orientation behavior.
 - `unjoin_windows` — Unjoin previously joined windows (separate joined nodes).
 - `toggle_window_floating` — Toggle the focused window between tiled and floating.
 - `toggle_focus_floating` — Raises floating windows from the current workspace so they can be accessed.
 - `toggle_fullscreen` — Toggle full-layout fullscreen for the current window.
+- `toggle_focus_floating` — Toggle bringing a floating window into tree focus (tree-focused selection).
+- `toggle_fullscreen` — Toggle full-layout fullscreen for the current window (ignores outer gaps).
+- `toggle_fullscreen_within_gaps` — Toggle fullscreen that respects configured outer gaps (fills tiling area but keeps outer gaps).
 - `resize_window_grow` / `resize_window_shrink` — Smartly resize the current selection.
-- `debug` — Print the active layout tree to the console.
+- `debug` — Print the active layout tree / debug information to the console.
 - `serialize` — Dump rift's internal state to stdout (useful for bug reports and debugging).
+- `show_mission_control_all` — Show all workspaces in mission control.
+- `show_mission_control_current` — Show current workspace in mission control.
+- `dismiss_mission_control` — Dismiss mission control view.
