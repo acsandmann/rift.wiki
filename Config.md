@@ -59,6 +59,13 @@ Layout system and layout-specific options.
   - `top`, `left`, `bottom`, `right` (floats): gap between windows and screen edges.
 - `[settings.layout.gaps.inner]`
   - `horizontal`, `vertical` (floats): gaps between tiled windows.
+- `[settings.layout.gaps.per_display]`
+  - map keyed by display UUID. Each key may contain:
+    - `"<display-uuid>.outer"`
+      - `top`, `left`, `bottom`, `right` (floats): override outer gaps for that display.
+    - `"<display-uuid>.inner"`
+      - `horizontal`, `vertical` (floats): override inner gaps for that display.
+  - Notes: an override may specify only `outer`, only `inner`, or both; any fields present replace the corresponding defaults for that display.
 
 ---
 
