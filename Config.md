@@ -237,3 +237,4 @@ Example bindings:
 - `dismiss_mission_control` — Dismiss mission control view.
 by rift.
 - `exec` — Execute an external command. Argument: a string or an array of strings. Example: `"exec" = "alacritty"` or `exec = ["sh", "-c", "echo hello"]`.
+- `move_mouse_to_display` = N or UUID. Examples: `"Alt + Shift + A" = { move_mouse_to_display = 0 }` or `"Alt + Shift + S" = { move_mouse_to_display = 1 }`
