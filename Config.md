@@ -53,6 +53,11 @@ Layout system and layout-specific options.
 ### [settings.layout.stack]
 - `stack_offset` (float)
   - How much stacked windows stick out (px). `0.0` means windows fully overlap. Typical 30–50 for visible stacked edges.
+- `default_orientation` (string / enum)
+  - Controls default stack orientation. Options:
+    - `"perpendicular"` (default): choose orientation perpendicular to parent split
+    - `"same"`: use the same orientation as the parent split
+    - `"horizontal"` / `"vertical"`: force a specific orientation
 
 ### [settings.layout.gaps]
 - `[settings.layout.gaps.outer]`
@@ -76,12 +81,19 @@ Layout system and layout-specific options.
 ### [settings.ui.menu_bar]
 - `enabled` (boolean): show menu bar workspace indicators.
 - `show_empty` (boolean): when `true`, include empty workspaces in the menu bar (can cause menubar overflow on macOS).
+- `mode` (string / enum)
+  - Controls which workspaces appear: `all` (default) or `active`.
+- `active_label` (string / enum)
+  - How to label the active workspace: `index` (default) or `name`.
+- `display_style` (string / enum)
+  - How to render a workspace: `layout` (default) or `label`.
 
 ### [settings.ui.stack_line]
 - `enabled` (boolean): enable experimental stack-line indicator.
 - `thickness` (float): thickness in pixels when enabled.
 - `horiz_placement` (string): `"top"` / `"bottom"` for horizontal stacks.
 - `vert_placement` (string): `"left"` / `"right"` for vertical stacks.
+- `spacing` (float): spacing in points between the window edge and the stack line.
 
 ### [settings.ui.mission_control]
 - `enabled` (boolean): enable mission-control related helpers.
@@ -121,6 +133,8 @@ Virtual workspace controls.
   - When `true`, new windows can be auto-assigned using `app_rules`.
 - `preserve_focus_per_workspace` (boolean)
   - When `true`, rift remembers the last-focused window per virtual workspace.
+- `workspace_auto_back_and_forth` (boolean)
+  - When `true`, switching to the previously active workspace will return you to the last active workspace (back-and-forth behavior).
 - `workspace_names` (array of strings)
   - Optional human-readable names for workspaces in indexed order. If fewer names than `default_workspace_count` are provided, remaining names default to `"Workspace X"`.
 - `default_workspace` (integer)
@@ -221,3 +235,5 @@ Example bindings:
 - `show_mission_control_all` — Show all workspaces in mission control.
 - `show_mission_control_current` — Show current workspace in mission control.
 - `dismiss_mission_control` — Dismiss mission control view.
+by rift.
+- `exec` — Execute an external command. Argument: a string or an array of strings. Example: `"exec" = "alacritty"` or `exec = ["sh", "-c", "echo hello"]`.
