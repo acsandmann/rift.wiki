@@ -112,6 +112,7 @@ Trackpad gesture configuration.
 - `fingers` (integer): number of fingers required for swipe gestures.
 - `distance_pct` (float): normalized horizontal distance (0..1) required to trigger a swipe.
 - `haptics_enabled` (boolean): enable haptic feedback on swipe commit.
+- `haptic_pattern` (string / enum): haptic pattern to use when `haptics_enabled` is true. Options: `generic`, `alignment`, `level_change` (default).
 
 ---
 
@@ -139,6 +140,8 @@ Virtual workspace controls.
   - Optional human-readable names for workspaces in indexed order. If fewer names than `default_workspace_count` are provided, remaining names default to `"Workspace X"`.
 - `default_workspace` (integer)
   - Index of the workspace to use as the default active workspace on startup (0-based).
+- `reapply_app_rules_on_title_change` (boolean)
+  - When `true`, app rules are reapplied if a window title changes (useful with `title_regex`/`title_substring` rules).
 - `app_rules` (array of objects)
   - Rules that match windows and optionally assign them to workspaces or mark them floating.
 
@@ -192,6 +195,7 @@ Keybindings map strings (modifier + key) to commands or command objects.
 
 - Syntax: use quotes around the key combination: `"Alt + Shift + H" = ...`
 - Supported modifiers: `Alt`, `Ctrl`, `Shift`, `Meta` (Meta is Command on macOS).
+- Available modifier tokens (generic or side-specific): `Alt`/`Option`, `AltLeft`/`OptionLeft`, `AltRight`/`OptionRight`, `Ctrl`/`Control`, `CtrlLeft`/`ControlLeft`, `CtrlRight`/`ControlRight`, `Shift`, `ShiftLeft`, `ShiftRight`, `Meta`/`Cmd`/`Command`, `MetaLeft`/`CmdLeft`/`CommandLeft`, `MetaRight`/`CmdRight`/`CommandRight`.
 - Arrow keys can use `ArrowUp`/`Up`, etc. Spacing is flexible.
 
 The configuration parses key strings into the internal hotkey structure; modifier combinations defined in `[modifier_combinations]` will be expanded before parsing.
@@ -214,27 +218,24 @@ Example bindings:
 - `move_window_to_workspace` — Move the focused window to a specified workspace.
 - `create_workspace` — Create a new virtual workspace.
 - `switch_to_last_workspace` — Switch to the last active workspace.
+- `next_window` / `prev_window` — Focus the next/previous window in the current workspace (e.g. `"Alt + J" = { next_window = true }`, `"Alt + K" = { prev_window = true }`).
+- `ascend` / `descend` — Move focus up/down the layout tree hierarchy (e.g. `"Alt + Shift + J" = { ascend = true }`, `"Alt + Shift + K" = { descend = true }`).
 - `move_focus` — Move focus in a direction: `"left"`, `"right"`, `"up"`, `"down"`.
 - `move_node` — Move the focused node/window in a direction within the layout.
 - `join_window` — Join the focused window into the branch in the given direction.
-- `stack_windows` — Stack windows within the current branch (flips orientation on existing stacks).
-- `unstack_windows` — Break the current stack.
-- `join_window` — Join the focused window with a neighbor in the given direction.
-- `toggle_stack` — Toggle stacked state for the selected container (replaces older stack/unstack commands).
+- `toggle_stack` — Toggle stacked state for the selected container (replaces older `stack_windows` / `unstack_windows`).
 - `toggle_orientation` — Toggle global split/stack orientation behavior.
 - `unjoin_windows` — Unjoin previously joined windows (separate joined nodes).
 - `toggle_window_floating` — Toggle the focused window between tiled and floating.
 - `toggle_focus_floating` — Raises floating windows from the current workspace so they can be accessed.
-- `toggle_fullscreen` — Toggle full-layout fullscreen for the current window.
-- `toggle_focus_floating` — Toggle bringing a floating window into tree focus (tree-focused selection).
 - `toggle_fullscreen` — Toggle full-layout fullscreen for the current window (ignores outer gaps).
 - `toggle_fullscreen_within_gaps` — Toggle fullscreen that respects configured outer gaps (fills tiling area but keeps outer gaps).
 - `resize_window_grow` / `resize_window_shrink` — Smartly resize the current selection.
+- `resize_window_by` — Resize the current selection by a specific amount (float) (e.g. `"Alt + \\" = { resize_window_by = { amount = 25.0 } }`).
 - `debug` — Print the active layout tree / debug information to the console.
 - `serialize` — Dump rift's internal state to stdout (useful for bug reports and debugging).
 - `show_mission_control_all` — Show all workspaces in mission control.
 - `show_mission_control_current` — Show current workspace in mission control.
-- `dismiss_mission_control` — Dismiss mission control view.
-by rift.
 - `exec` — Execute an external command. Argument: a string or an array of strings. Example: `"exec" = "alacritty"` or `exec = ["sh", "-c", "echo hello"]`.
 - `move_mouse_to_display` = N or UUID. Examples: `"Alt + Shift + A" = { move_mouse_to_display = 0 }` or `"Alt + Shift + S" = { move_mouse_to_display = 1 }`
+- `move_window_to_display` — Move a window to a display by direction/index/UUID (optionally specify `window_id`) (e.g. `"Ctrl + Alt + D" = { move_window_to_display = { selector = "right" } }`).
