@@ -15,6 +15,8 @@ The default configuration is available [here](https://github.com/acsandmann/rift
   - Seconds per animation. Typical values: `0.15`–`0.35`. `0.0` disables duration but keep `animate = false` to fully disable.
 - `animation_fps` (float)
   - Frames per second for animations. Values > 0. Recommend 60–120.
+- `animation_easing` (string / enum)
+  - Easing curve applied to animation transitions. Options include `ease_in_out` (default), `linear`, `ease_in_sine`, `ease_out_sine`, `ease_in_out_sine`, `ease_in_quad`, `ease_out_quad`, `ease_in_out_quad`, `ease_in_cubic`, `ease_out_cubic`, `ease_in_out_cubic`, `ease_in_quart`, `ease_out_quart`, `ease_in_out_quart`, `ease_in_quint`, `ease_out_quint`, `ease_in_out_quint`, `ease_in_expo`, `ease_out_expo`, `ease_in_out_expo`, `ease_in_circ`, `ease_out_circ`, `ease_in_out_circ`.
 
 Example:
 ```/dev/null/example.toml#L1-6
@@ -49,6 +51,7 @@ Layout system and layout-specific options.
 
 - `mode` (string)
   - `"traditional"` (container-based like i3/sway) or `"bsp"` (binary space partitioning). Defaults to `"traditional"` if omitted.
+  - Layout tuning is done via the subtables described below: `[settings.layout.stack]`, `[settings.layout.master_stack]`, `[settings.layout.gaps]`, and `[settings.layout.scrolling]`.
 
 ### [settings.layout.stack]
 - `stack_offset` (float)
@@ -58,6 +61,16 @@ Layout system and layout-specific options.
     - `"perpendicular"` (default): choose orientation perpendicular to parent split
     - `"same"`: use the same orientation as the parent split
     - `"horizontal"` / `"vertical"`: force a specific orientation
+
+### [settings.layout.master_stack]
+- `master_ratio` (float)
+  - Fraction of the screen reserved for the master area when `layout.mode = "master_stack"`. Valid range 0.05–0.95.
+- `master_count` (integer)
+  - Number of windows kept in the master area. Must be at least `1`.
+- `master_side` (string / enum)
+  - Placement of the master column: `left`, `right`, `top`, or `bottom`.
+- `new_window_placement` (string / enum)
+  - Where a new window lands when the master area is already full: `master`, `stack`, or `focused`.
 
 ### [settings.layout.gaps]
 - `[settings.layout.gaps.outer]`
@@ -71,6 +84,38 @@ Layout system and layout-specific options.
     - `"<display-uuid>.inner"`
       - `horizontal`, `vertical` (floats): override inner gaps for that display.
   - Notes: an override may specify only `outer`, only `inner`, or both; any fields present replace the corresponding defaults for that display.
+
+### [settings.layout.scrolling]
+- `animate` (boolean, optional)
+  - Whether this layout animates transitions regardless of the global `[settings].animate` flag (`None` inherits the global setting).
+- `column_width_ratio` (float)
+  - Default width of the selected column as a fraction of the screen width (0..1).
+- `min_column_width_ratio` (float)
+  - Smallest allowed column width ratio used when resizing the strip.
+- `max_column_width_ratio` (float)
+  - Largest allowed column width ratio used when resizing the strip.
+- `alignment` (string / enum)
+  - Visual alignment for the focused column: `left`, `center` (default), or `right`.
+- `focus_navigation_style` (string / enum)
+  - Horizontal navigation behavior: `niri` (default, reveal on demand) or `anchored` (always align focused column to `alignment`).
+- `gestures` (table)
+  - Configure scroll/swipe gestures within the scrolling layout (see below).
+
+### [settings.layout.scrolling.gestures]
+- `enabled` (boolean)
+  - Enable horizontal scroll gestures (distinct from workspace swipe gestures) when `true`.
+- `invert_horizontal` (boolean)
+  - Reverse the direction of the scroll gesture.
+- `vertical_tolerance` (float)
+  - Maximum absolute vertical delta (normalized) allowed for a gesture to count as horizontal.
+- `fingers` (integer)
+  - Number of fingers required to trigger a scroll gesture.
+- `distance_pct` (float)
+  - Normalized horizontal distance (0..1) required to emit a scroll step.
+- `propagate_to_workspace_swipe` (boolean)
+  - When `true`, overscrolling past the strip boundaries can transition to the next/previous workspace.
+- `workspace_switch_threshold` (float)
+  - Amount of overscroll (in strip steps) needed before the layout hands control to the workspace switcher (default ~0.625).
 
 ---
 
@@ -107,12 +152,9 @@ Trackpad gesture configuration.
 
 - `enabled` (boolean): enable horizontal swipes to switch virtual workspaces.
 - `invert_horizontal_swipe` (boolean): invert the direction of swipe actions.
-- `swipe_vertical_tolerance` (float): maximum vertical delta allowed for a gesture to be considered horizontal.
 - `skip_empty` (boolean): attempt to skip empty workspaces on swipe (if supported).
 - `fingers` (integer): number of fingers required for swipe gestures.
-- `distance_pct` (float): normalized horizontal distance (0..1) required to trigger a swipe.
 - `haptics_enabled` (boolean): enable haptic feedback on swipe commit.
-- `haptic_pattern` (string / enum): haptic pattern to use when `haptics_enabled` is true. Options: `generic`, `alignment`, `level_change` (default).
 
 ---
 
@@ -142,6 +184,8 @@ Virtual workspace controls.
   - Index of the workspace to use as the default active workspace on startup (0-based).
 - `reapply_app_rules_on_title_change` (boolean)
   - When `true`, app rules are reapplied if a window title changes (useful with `title_regex`/`title_substring` rules).
+- `workspace_rules` (array of objects)
+  - Optional layout overrides keyed by workspace index or name so specific workspaces default to a different `layout.mode`.
 - `app_rules` (array of objects)
   - Rules that match windows and optionally assign them to workspaces or mark them floating.
 
@@ -154,6 +198,7 @@ Virtual workspace controls.
 - `ax_subrole` (string, optional): exact match for the macOS Accessibility AXSubrole (e.g., `"AXSystemDialog"`).
 - `workspace` (integer or string, optional): target workspace (0-based index) or workspace name. If omitted or invalid, defaults to the active workspace.
 - `floating` (boolean, optional): whether new windows matched by the rule should float.
+- `manage` (boolean, optional): whether Rift should manage matching windows (default = `true`). Set to `false` to ignore certain apps entirely.
 
 Matching semantics:
 - All non-empty fields in a rule are combined with logical AND. A rule only matches if every specified field matches.
@@ -173,6 +218,17 @@ app_rules = [
 ```/dev/null/example.toml#L1-3
 app_rules = [
   { title_substring = "Preferences", floating = true },
+]
+```
+
+### workspace_rules object fields
+- `workspace` (integer or string): workspace index (0-based) or workspace name to target.
+- `layout` (string / enum): layout mode that workspace should use. Options: `"traditional"`, `"bsp"`, `"master_stack"`, `"scrolling"`.
+
+Example: make workspace 2 use the master-stack layout by default:
+```/dev/null/example.toml#L1-3
+workspace_rules = [
+  { workspace = 2, layout = "master_stack" },
 ]
 ```
 
@@ -213,29 +269,43 @@ Example bindings:
 # commands
 
 - `toggle_space_activated` — Toggle whether the focused macOS space is activated (managed) by rift.
-- `next_workspace` / `prev_workspace` — Switch to next / previous virtual workspace.
-- `switch_to_workspace` — Switch to a specified workspace (argument: index).
-- `move_window_to_workspace` — Move the focused window to a specified workspace.
-- `create_workspace` — Create a new virtual workspace.
-- `switch_to_last_workspace` — Switch to the last active workspace.
-- `next_window` / `prev_window` — Focus the next/previous window in the current workspace (e.g. `"Alt + J" = { next_window = true }`, `"Alt + K" = { prev_window = true }`).
-- `ascend` / `descend` — Move focus up/down the layout tree hierarchy (e.g. `"Alt + Shift + J" = { ascend = true }`, `"Alt + Shift + K" = { descend = true }`).
-- `move_focus` — Move focus in a direction: `"left"`, `"right"`, `"up"`, `"down"`.
-- `move_node` — Move the focused node/window in a direction within the layout.
-- `join_window` — Join the focused window into the branch in the given direction.
+- `next_workspace` / `prev_workspace` — Switch to the next/previous virtual workspace. Pass `true` to force skipping empty workspaces or `false` to include them; omit the argument to use the configured default skip-empty behavior.
+- `switch_to_workspace` — Jump to a workspace by index (0-based). If the workspace is already active, `workspace_auto_back_and_forth` may instead return you to the previous workspace.
+- `move_window_to_workspace` — Move the focused window (or a specific `window_id`) to another workspace. Accepts `N` or `{ workspace = N, window_id = 123 }`.
+- `create_workspace` — Allocate a new virtual workspace.
+- `switch_to_last_workspace` — Return to the most recently active workspace.
+- `set_workspace_layout` — Change a workspace's layout mode. Example: `{ mode = "scrolling" }` for the active workspace or `{ workspace = 2, mode = "bsp" }` to target a different index. Valid `mode` values: `traditional`, `bsp`, `master_stack`, `scrolling`.
+- `next_window` / `prev_window` — Step focus through the windows in the active workspace.
+- `ascend` / `descend` — Move focus up/down the layout tree hierarchy.
+- `move_focus` — Move focus in a direction: `left`, `right`, `up`, or `down`.
+- `move_node` — Move the focused node/window in a direction relative to its current split.
+- `join_window` — Merge the focused window into the branch in the given direction.
 - `toggle_stack` — Toggle stacked state for the selected container (replaces older `stack_windows` / `unstack_windows`).
-- `toggle_orientation` — Toggle global split/stack orientation behavior.
-- `unjoin_windows` — Unjoin previously joined windows (separate joined nodes).
+- `toggle_orientation` — Toggle the global split/stack orientation behavior.
+- `unjoin_windows` — Unjoin previously joined nodes in the layout.
 - `toggle_window_floating` — Toggle the focused window between tiled and floating.
-- `toggle_focus_floating` — Raises floating windows from the current workspace so they can be accessed.
-- `toggle_fullscreen` — Toggle full-layout fullscreen for the current window (ignores outer gaps).
-- `toggle_fullscreen_within_gaps` — Toggle fullscreen that respects configured outer gaps (fills tiling area but keeps outer gaps).
-- `resize_window_grow` / `resize_window_shrink` — Smartly resize the current selection.
-- `resize_window_by` — Resize the current selection by a specific amount (float) (e.g. `"Alt + \\" = { resize_window_by = { amount = 25.0 } }`).
-- `debug` — Print the active layout tree / debug information to the console.
-- `serialize` — Dump rift's internal state to stdout (useful for bug reports and debugging).
-- `show_mission_control_all` — Show all workspaces in mission control.
-- `show_mission_control_current` — Show current workspace in mission control.
-- `exec` — Execute an external command. Argument: a string or an array of strings. Example: `"exec" = "alacritty"` or `exec = ["sh", "-c", "echo hello"]`.
-- `move_mouse_to_display` = N or UUID. Examples: `"Alt + Shift + A" = { move_mouse_to_display = 0 }` or `"Alt + Shift + S" = { move_mouse_to_display = 1 }`
-- `move_window_to_display` — Move a window to a display by direction/index/UUID (optionally specify `window_id`) (e.g. `"Ctrl + Alt + D" = { move_window_to_display = { selector = "right" } }`).
+- `toggle_focus_floating` — Raise floating windows from the current workspace so they are reachable.
+- `toggle_fullscreen` — Enter/exit fullscreen for the focused window, ignoring outer gaps.
+- `toggle_fullscreen_within_gaps` — Fullscreen the focused window while keeping the configured outer gaps (fills the tiling area).
+- `resize_window_grow` / `resize_window_shrink` — Smartly expand/contract the current selection.
+- `resize_window_by` — Resize by a specific `amount` (float), e.g. `{ resize_window_by = { amount = 25.0 } }`.
+- `swap_windows` — Swap two `window_id`s (e.g. `[123, 456]` from `serialize` output).
+- `show_mission_control_all` — Show Rift's mission control view for all workspaces.
+- `show_mission_control_current` — Show Rift's mission control view focused on the current workspace.
+- `dismiss_mission_control` — Hide the Rift mission control view if it is active.
+- `exec` — Execute an external command. Accepts a string or array (`"exec" = "alacritty"` or `exec = ["sh","-c","echo hello"]`).
+- `focus_display` — Move focus to a display using a selector (direction string, 0-based index, or UUID); tries to focus the first window before warping the pointer.
+- `move_window_to_display` — Move a window to another display. `selector` accepts a direction (`"left"`, `"right"`, `"up"`, `"down"`), a 0-based index, or a display UUID; include `window_id` to target a specific window or omit it to use the focused/window-under-cursor window.
+- `focus_window` — Focus a specific `window_id` (and optional `window_server_id` when needed), useful with `serialize` output.
+- `close_window` — Close a window. Provide `window_server_id` if you know it; otherwise Rift closes the tracked current window (usually focused or under the cursor).
+- `debug` — Print the active layout tree and relevant debug info.
+- `serialize` — Dump Rift's internal state to stdout (useful for debugging or automation).
+> Master-stack-only commands:
+- `adjust_master_ratio` — Shift the master area size by `delta` (float).
+- `adjust_master_count` — Change the number of windows kept in the master area by `delta` (integer).
+- `promote_to_master` — Move the focused window into the master area.
+- `swap_master_stack` — Swap the master area with the currently active stack.
+> Scrolling-layout-only commands:
+- `scroll_strip` — Scroll the column strip by a normalized `delta` (e.g. `0.5` for half a column width).
+- `snap_strip` — Snap the strip to the nearest column boundary.
+- `center_selection` — Toggle a temporary centering override for the focused column without altering `alignment`.
