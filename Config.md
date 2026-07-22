@@ -321,4 +321,4 @@ Example bindings:
 
 ## CLI and command reference
 
-The CLI has its own page so this configuration reference can stay focused on TOML settings and keybindings. See the [rift-cli reference](rift-cli-reference.md) for queries, commands, subscriptions, service management, startup flags, and layout persistence.
+The CLI has its own page so this configuration reference can stay focused on TOML settings and keybindings. See the [rift-cli reference](CLI) for queries, commands, subscriptions, service management, startup flags, and layout persistence.
