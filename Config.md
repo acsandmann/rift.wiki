@@ -20,8 +20,8 @@ Example:
 ```/dev/null/example.toml#L1-6
 [settings]
 animate = true
-animation_duration = 0.2
-animation_fps = 100.0
+mouse_follows_focus = true
+focus_follows_mouse = true
 ```
 
 - `default_disable` (boolean)
@@ -48,7 +48,7 @@ animation_fps = 100.0
 Layout system and layout-specific options.
 
 - `mode` (string)
-  - `"traditional"` (container-based like i3/sway) or `"bsp"` (binary space partitioning). Defaults to `"traditional"` if omitted.
+  - `"traditional"` (container-based like i3/sway), `"bsp"` (binary space partitioning), `"stack"` (accordion-style stack), `"master_stack"` (master area plus stack), or `"scrolling"` (niri-like columns). Defaults to `"traditional"` if omitted.
   - Layout tuning is done via the subtables described below: `[settings.layout.stack]`, `[settings.layout.master_stack]`, `[settings.layout.gaps]`, and `[settings.layout.scrolling]`.
 
 ### [settings.layout.stack]
@@ -69,6 +69,10 @@ Layout system and layout-specific options.
   - Placement of the master column: `left`, `right`, `top`, or `bottom`.
 - `new_window_placement` (string / enum)
   - Where a new window lands when the master area is already full: `master`, `stack`, or `focused`.
+- `master_arrangement` (string / enum, optional)
+  - Orientation inside the master area: `horizontal` or `vertical`. If omitted, rift derives it from `master_side`.
+- `stack_arrangement` (string / enum, optional)
+  - Orientation inside the stack area: `horizontal` or `vertical`. If omitted, rift derives it from `master_side`.
 
 ### [settings.layout.gaps]
 - `[settings.layout.gaps.outer]`
@@ -104,8 +108,6 @@ Layout system and layout-specific options.
   - Enable horizontal scroll gestures (distinct from workspace swipe gestures) when `true`.
 - `invert_horizontal` (boolean)
   - Reverse the direction of the scroll gesture.
-- `vertical_tolerance` (float)
-  - Maximum absolute vertical delta (normalized) allowed for a gesture to count as horizontal.
 - `fingers` (integer)
   - Number of fingers required to trigger a scroll gesture.
 - `distance_pct` (float)
@@ -118,8 +120,6 @@ Layout system and layout-specific options.
 ---
 
 ## [settings.ui]
-> [!WARNING]
-> the following ui features are experimental
 
 ### [settings.ui.menu_bar]
 - `enabled` (boolean): show menu bar workspace indicators.
@@ -130,6 +130,11 @@ Layout system and layout-specific options.
   - How to label the active workspace: `index` (default) or `name`.
 - `display_style` (string / enum)
   - How to render a workspace: `layout` (default) or `label`.
+- `layout_folder` (path)
+  - Folder containing reusable `.ron` layout files. Defaults to `~/.config/rift/layouts`; paths beginning with `~` are expanded from the home directory.
+
+> [!WARNING]
+> the following ui features are experimental
 
 ### [settings.ui.stack_line]
 - `enabled` (boolean): enable experimental stack-line indicator.
@@ -149,6 +154,7 @@ Layout system and layout-specific options.
 Trackpad gesture configuration.
 
 - `enabled` (boolean): enable horizontal swipes to switch virtual workspaces.
+- `consume_dock_swipe` (boolean): consume low-level dock swipe events so macOS does not also handle them.
 - `invert_horizontal_swipe` (boolean): invert the direction of swipe actions.
 - `skip_empty` (boolean): attempt to skip empty workspaces on swipe (if supported).
 - `fingers` (integer): number of fingers required for swipe gestures.
@@ -169,7 +175,7 @@ Virtual workspace controls.
 - `enabled` (boolean)
   - If `false`, rift acts like a tiler with a single space.
 - `default_workspace_count` (integer)
-  - Number of workspaces rift creates on startup (recommended 1–32).
+  - Number of workspaces rift creates on startup (maximum 128; recommended 1–32).
 - `auto_assign_windows` (boolean)
   - When `true`, new windows can be auto-assigned using `app_rules`.
 - `preserve_focus_per_workspace` (boolean)
@@ -221,7 +227,7 @@ app_rules = [
 
 ### workspace_rules object fields
 - `workspace` (integer or string): workspace index (0-based) or workspace name to target.
-- `layout` (string / enum): layout mode that workspace should use. Options: `"traditional"`, `"bsp"`, `"master_stack"`, `"scrolling"`.
+- `layout` (string / enum): layout mode that workspace should use. Options: `"traditional"`, `"bsp"`, `"stack"`, `"master_stack"`, `"scrolling"`.
 
 Example: make workspace 2 use the master-stack layout by default:
 ```/dev/null/example.toml#L1-3
@@ -278,6 +284,7 @@ Example bindings:
 - `move_focus` — Move focus in a direction: `left`, `right`, `up`, or `down`.
 - `move_node` — Move the focused node/window in a direction relative to its current split.
 - `join_window` — Merge the focused window into the branch in the given direction.
+- `consume_or_expel_window` — Consume a neighboring window or expel the selected window in the given direction.
 - `toggle_stack` — Toggle stacked state for the selected container (replaces older `stack_windows` / `unstack_windows`).
 - `toggle_orientation` — Toggle the global split/stack orientation behavior.
 - `unjoin_windows` — Unjoin previously joined nodes in the layout.
@@ -296,6 +303,7 @@ Example bindings:
 - `move_window_to_display` — Move a window to another display. `selector` accepts a direction (`"left"`, `"right"`, `"up"`, `"down"`), a 0-based index, or a display UUID; include `window_id` to target a specific window or omit it to use the focused/window-under-cursor window.
 - `focus_window` — Focus a specific `window_id` (and optional `window_server_id` when needed), useful with `serialize` output.
 - `close_window` — Close a window. Provide `window_server_id` if you know it; otherwise Rift closes the tracked current window (usually focused or under the cursor).
+- `reload_config` — Reload the configuration file immediately.
 - `debug` — Print the active layout tree and relevant debug info.
 - `serialize` — Dump Rift's internal state to stdout (useful for debugging or automation).
 > Master-stack-only commands:
@@ -307,3 +315,10 @@ Example bindings:
 - `scroll_strip` — Scroll the column strip by a normalized `delta` (e.g. `0.5` for half a column width).
 - `snap_strip` — Snap the strip to the nearest column boundary.
 - `center_selection` — Toggle a temporary centering override for the focused column without altering `alignment`.
+
+
+---
+
+## CLI and command reference
+
+The CLI has its own page so this configuration reference can stay focused on TOML settings and keybindings. See the [rift-cli reference](rift-cli-reference.md) for queries, commands, subscriptions, service management, startup flags, and layout persistence.
