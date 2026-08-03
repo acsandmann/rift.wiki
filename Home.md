@@ -11,7 +11,7 @@ a fast, animated tiling window manager for macos
 
 ## What is Rift?
 
-Rift is a tiling window manager built specifically for macOS. It combines keyboard-driven layouts with native macOS behavior, including support for Displays have separate Spaces, trackpad workspace gestures, and fullscreen on one display while working on another.
+Rift is a tiling window manager focused on versatility and performance. It combines keyboard-driven layouts with native macOS behavior, including support for Displays have separate Spaces, trackpad workspace gestures, and fullscreen on one display while working on another.
 
 It is designed to feel responsive and practical rather than prescriptive: choose a traditional tree, bsp, master-stack, scrolling, or stack layout, then tune the behavior to match the way you work. 
 
