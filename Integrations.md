@@ -80,7 +80,7 @@ let subscription = client.subscribe(EventKind::WorkspaceChanged)?;
 let event = subscription.recv_event()?;
 ```
 
-The repository includes complete [`query`](https://github.com/acsandmann/rift/blob/main/crates/rift-client/examples/query.rs), [`listen`](https://github.com/acsandmann/rift/blob/main/crates/rift-client/examples/listen.rs), and [`dimmer`](https://github.com/acsandmann/rift/blob/main/crates/rift-client/examples/dimmer.rs) examples. `rift-client` is macOS-only because it talks directly to Mach IPC.
+The repository includes complete [`query`](https://github.com/acsandmann/rift/blob/main/crates/rift-client/examples/query.rs), [`listen`](https://github.com/acsandmann/rift/blob/main/crates/rift-client/examples/listen.rs), and [`dimmer`](https://github.com/acsandmann/rift/blob/main/crates/rift-client/examples/dimmer.rs) examples.
 
 ## `rift.lua`
 
