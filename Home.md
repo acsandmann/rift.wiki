@@ -2,35 +2,19 @@
 
 # Rift
 
-**A fast, animated tiling window manager for macOS.**
+a fast, animated tiling window manager for macos
 
 [![CI](https://img.shields.io/github/actions/workflow/status/acsandmann/rift/rust.yml?style=flat-square&label=build)](https://github.com/acsandmann/rift/actions/workflows/rust.yml)
 [![License](https://img.shields.io/github/license/acsandmann/rift?style=flat-square)](https://github.com/acsandmann/rift/blob/main/LICENSE)
 [![Matrix](https://img.shields.io/matrix/rift%3Amatrix.org?style=flat-square&label=chat)](https://matrix.to/#/#rift:matrix.org)
 
-*macOS window management with layouts, workspaces, animations, and a little more breathing room.*
-
 </div>
-
-> [!IMPORTANT]
-> Rift is in active development. It is generally stable, but there is not yet an official release—expect configuration and behavior to continue evolving.
 
 ## What is Rift?
 
-Rift is a tiling window manager built specifically for macOS. It combines keyboard-driven layouts with native macOS behavior, including support for **Displays have separate Spaces**, trackpad workspace gestures, and fullscreen on one display while working on another.
+Rift is a tiling window manager built specifically for macOS. It combines keyboard-driven layouts with native macOS behavior, including support for Displays have separate Spaces, trackpad workspace gestures, and fullscreen on one display while working on another.
 
-It is designed to feel responsive and practical rather than prescriptive: choose a traditional tree, bsp, master-stack, scrolling, or stack layout, then tune the behavior to match the way you work.
-
-### Highlights
-
-| | | |
-|:---:|---|---|
-| ⚡ | **Responsive** | Native-feeling focus changes and performant animations |
-| 🧩 | **Flexible layouts** | Traditional, bsp, master-stack, scrolling, and stack modes |
-| 🖥️ | **Multi-display aware** | Use separate Spaces and fullscreen one display independently |
-| 🎛️ | **Hot reloadable** | Change your configuration without restarting Rift |
-| 🔌 | **Integration-friendly** | JSON-over-Mach IPC, `rift-cli`, Rust, and Lua clients |
-| 🛡️ | **Low friction** | No need to disable SIP |
+It is designed to feel responsive and practical rather than prescriptive: choose a traditional tree, bsp, master-stack, scrolling, or stack layout, then tune the behavior to match the way you work. 
 
 ## Install Rift
 
@@ -76,15 +60,15 @@ cargo run --bin rift --release service start
 ```
 
 > [!TIP]
-> After Rift starts, press **⌥ Z** (`Alt + Z`) to activate the current macOS Space. This is the default `toggle_space_activated` hotkey; Rift must be activated before it begins managing windows.
+> in order for rift to begin managing windows it must first be *activated* by pressing `Alt + Z` which is the default key combination for the `toggle_space_activated`
 
 ## First steps
 
-1. **Start Rift** using Homebrew or a source build.
-2. **Grant Accessibility permission** when macOS requests it.
-3. **Activate the current Space** with `⌥ Z`.
-4. **Create a configuration** at `~/.config/rift/config.toml`.
-5. **Reload and experiment** with layouts, gaps, keybindings, and workspace behavior.
+1. Start Rift using Homebrew or a source build.
+2. Grant Accessibility permission when macOS requests it.
+3. Activate the current Space with `⌥ Z`.
+4. Create a configuration at `~/.config/rift/config.toml`.
+5. Reload and experiment with layouts, gaps, keybindings, and workspace behavior.
 
 Copy the default configuration as a starting point:
 
