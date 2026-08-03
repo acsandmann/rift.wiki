@@ -5,7 +5,6 @@
 a fast, animated tiling window manager for macos
 
 [![CI](https://img.shields.io/github/actions/workflow/status/acsandmann/rift/rust.yml?style=flat-square&label=build)](https://github.com/acsandmann/rift/actions/workflows/rust.yml)
-[![License](https://img.shields.io/github/license/acsandmann/rift?style=flat-square)](https://github.com/acsandmann/rift/blob/main/LICENSE)
 [![Matrix](https://img.shields.io/matrix/rift%3Amatrix.org?style=flat-square&label=chat)](https://matrix.to/#/#rift:matrix.org)
 
 </div>
