@@ -83,8 +83,9 @@ If you installed Rift through Homebrew, use the copy of `rift.default.toml` from
 | Start here | Go deeper |
 |---|---|
 | [Quick Start](Quick-Start) — installation and first launch | [Configuration reference](Config) — every setting, layout, and keybinding |
-| [CLI reference](CLI) — query, control, subscribe, and persist layouts | [Integrations](Integrations) — SketchyBar, Rust, Lua, and Mach IPC clients |
-| [Project README](https://github.com/acsandmann/rift) — features, status, and community | [Issue tracker](https://github.com/acsandmann/rift/issues) — bugs, ideas, and fixes |
+| [App rules](App-Rules) — automatically place, float, focus, or ignore windows | [CLI reference](CLI) — query, control, subscribe, and persist layouts |
+| [Integrations](Integrations) — SketchyBar, Rust, Lua, and Mach IPC clients | [Project README](https://github.com/acsandmann/rift) — features, status, and community |
+| [Issue tracker](https://github.com/acsandmann/rift/issues) — bugs, ideas, and fixes | |
 
 <details>
 <summary><strong>Useful commands</strong></summary>

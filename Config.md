@@ -191,24 +191,26 @@ Virtual workspace controls.
 - `workspace_rules` (array of objects)
   - Optional layout overrides keyed by workspace index or name so specific workspaces default to a different `layout.mode`.
 - `app_rules` (array of objects)
-  - Rules that match windows and optionally assign them to workspaces or mark them floating.
+  - Rules that match windows and optionally assign them to workspaces, mark them floating, position or resize them, focus them, or leave them unmanaged. See the in-depth [App rules guide](App-Rules).
 
 ### app_rules object fields
 - `app_id` (string, optional): application bundle identifier (e.g., `"com.apple.Safari"`).
-- `app_name` (string, optional): substring match on application name.
-- `title_regex` (string, optional): regex applied to the window title. If present it must be a valid regex or the rule will be ignored with a warning.
-- `title_substring` (string, optional): literal substring match (case-sensitive) on window title.
-- `ax_role` (string, optional): exact match for the macOS Accessibility AXRole (e.g., `"AXWindow"`, `"AXDialog"`).
-- `ax_subrole` (string, optional): exact match for the macOS Accessibility AXSubrole (e.g., `"AXSystemDialog"`).
+- `app_name` (string, optional): case-insensitive fuzzy match on application name.
+- `title_regex` (string, optional): case-insensitive regex applied to the window title. If present it must be a valid regex or the rule will be ignored with a warning.
+- `title_substring` (string, optional): case-insensitive literal substring match on window title.
+- `ax_role` (string, optional): case-sensitive exact match for the macOS Accessibility AXRole (e.g., `"AXWindow"`, `"AXDialog"`).
+- `ax_subrole` (string, optional): case-sensitive exact match for the macOS Accessibility AXSubrole (e.g., `"AXSystemDialog"`).
 - `workspace` (integer or string, optional): target workspace (0-based index) or workspace name. If omitted or invalid, defaults to the active workspace.
 - `floating` (boolean, optional): whether new windows matched by the rule should float.
+- `position` (table, optional): initial normalized position for a floating window, with `x` and `y` values from `0.0` to `1.0`.
+- `size` (table, optional): initial size in logical pixels, with optional `w` and `h` values.
+- `focus` (boolean, optional): focus the matched window after applying the rule, switching workspaces if necessary.
 - `manage` (boolean, optional): whether Rift should manage matching windows (default = `true`). Set to `false` to ignore certain apps entirely.
 
 Matching semantics:
-- All non-empty fields in a rule are combined with logical AND. A rule only matches if every specified field matches.
-- Multiple rules may match a window:
-  - If multiple matching rules share the same non-empty `app_id`, the rule with more specified conditions (more specific) wins.
-  - Otherwise, the rule with the highest specificity (most fields set) is chosen; ties are broken by earlier config order.
+- All non-empty match fields in a rule are combined with logical AND. A rule only matches if every specified match field matches.
+- Multiple rules may match a window. The rule with the most specified match fields (highest specificity) wins; ties are broken by earlier config order.
+- See the in-depth [App rules guide](App-Rules) for matching behavior, precedence, placement, and examples.
 
 Examples:
 - Float dialogs for a specific app but tile others:
