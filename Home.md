@@ -1,5 +1,8 @@
 <div align="center">
 
+> [!NOTE]
+> rift now has an actual documentation site @ https://acsandmann.github.io/rift-docs/
+
 # Rift
 
 a fast, animated tiling window manager for macos
